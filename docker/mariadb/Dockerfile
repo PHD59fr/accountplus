@@ -1,4 +1,4 @@
-FROM mariadb:10.11
+FROM mariadb:13.1
 RUN apt-get update \
     && apt-get install -y --only-upgrade apt libapt-pkg6.0 \
     && rm -rf /var/lib/apt/lists/*
