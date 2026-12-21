@@ -250,7 +250,12 @@ with tempfile.TemporaryDirectory(prefix=PREFIX + '-') as directory:
             rendered = run(browser, '--headless', '--no-sandbox', '--disable-dev-shm-usage',
                 '--user-data-dir=' + directory + '/browser', '--virtual-time-budget=15000', '--dump-dom',
                 f'http://127.0.0.1:{port}/chart-check.html')
-            assert '<pre id="test-result">PASS ' in rendered.stdout.decode(), safe(rendered.stdout.decode()[-500:])
+            dom = rendered.stdout.decode(errors='replace')
+            # The verdict sits above the page script, so the tail of the DOM never shows it.
+            verdict = re.search(r'<pre id="test-result">(.*?)</pre>', dom, re.S)
+            assert verdict and verdict.group(1).startswith('PASS '), safe(
+                verdict.group(1)[:2000] if verdict else 'No test result in DOM. Browser stderr: '
+                + rendered.stderr.decode(errors='replace')[-2000:])
             check('real browser renders all charts and dashboard settings under the application nonce CSP')
 
         php('foreach (["imports", "exports", "logs"] as $dir) file_put_contents("/var/www/html/app/storage/$dir/probe.compte.zip", "PRIVATE_DB_HOST_TEST");')

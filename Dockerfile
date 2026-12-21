@@ -1,6 +1,7 @@
 FROM alpine:3.24
 
-RUN apk add --no-cache apache2 su-exec php84 php84-apache2 php84-pdo_mysql php84-zip php84-zlib php84-fileinfo php84-session php84-ctype \
+RUN apk upgrade --no-cache \
+    && apk add --no-cache apache2 su-exec php84 php84-apache2 php84-pdo_mysql php84-zip php84-zlib php84-fileinfo php84-session php84-ctype \
     && ln -s /usr/bin/php84 /usr/local/bin/php \
     && rm -rf /var/cache/apk/*
 
